@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Обычный экран в пилюле, не вылезашка. Тема, акцент, иконка, уведомления.
 struct SettingsView: View {
@@ -53,7 +54,7 @@ struct SettingsView: View {
                             Button {
                                 withAnimation(DesignTokens.pillSpring) {
                                     settings.icon = icon
-                                    AppIcon.apply(icon)
+                                    AppIconSwitcher.apply(icon)
                                 }
                             } label: {
                                 ZStack {

@@ -1,6 +1,7 @@
-import UIKit
+import Foundation
 
 /// Пять иконок по акцентным цветам. Имена совпадают с CFBundleAlternateIcons в Info.plist.
+/// Только данные: UIApplication.shared недоступен в расширениях, смена иконки вынесена в App/.
 enum AppIcon: String, CaseIterable, Identifiable {
     case orange = ""
     case blue = "LessoBlue"
@@ -28,11 +29,4 @@ enum AppIcon: String, CaseIterable, Identifiable {
     }
     /// nil = основная иконка bundle (setAlternateIconName(nil)).
     var alternateName: String? { rawValue.isEmpty ? nil : rawValue }
-
-    static func apply(_ icon: AppIcon) {
-        guard UIApplication.shared.supportsAlternateIcons else { return }
-        UIApplication.shared.setAlternateIconName(icon.alternateName) { error in
-            if let error { print("Lesso: icon change failed: \(error.localizedDescription)") }
-        }
-    }
 }
