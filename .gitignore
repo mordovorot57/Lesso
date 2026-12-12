@@ -1,0 +1,7 @@
+*.xcodeproj/
+build/
+App/Info.plist
+Widget/Info.plist
+DerivedData/
+.DS_Store
+*.xcuserstate
