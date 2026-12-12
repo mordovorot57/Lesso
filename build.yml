@@ -1,0 +1,80 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Verify generated project
+        run: |
+          mkdir -p build
+          test -d SchoolWidget.xcodeproj || { echo "::error::XcodeGen did not create SchoolWidget.xcodeproj"; exit 1; }
+          test -f App/Info.plist || { echo "::error::App/Info.plist was not generated"; exit 1; }
+          test -f Widget/Info.plist || { echo "::error::Widget/Info.plist was not generated"; exit 1; }
+          test -f App/SchoolWidget.entitlements || { echo "::error::app entitlements missing"; exit 1; }
+          test -f Widget/SchoolWidgetExtension.entitlements || { echo "::error::widget entitlements missing"; exit 1; }
+          plutil -p Widget/Info.plist | grep -q "com.apple.widgetkit-extension" || { echo "::error::NSExtensionPointIdentifier missing in widget Info.plist"; exit 1; }
+          xcodebuild -list -project SchoolWidget.xcodeproj | tee build/xcodebuild-list.txt
+          grep -q "SchoolWidgetExtension" build/xcodebuild-list.txt || { echo "::error::SchoolWidgetExtension target not found"; exit 1; }
+          grep -q "SchoolWidget" build/xcodebuild-list.txt || { echo "::error::SchoolWidget scheme/target not found"; exit 1; }
+
+      - name: Archive without signing
+        run: |
+          xcodebuild \
+            -project SchoolWidget.xcodeproj \
+            -scheme SchoolWidget \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/SchoolWidget.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean archive
+
+      - name: Verify archive contents
+        run: |
+          APP="build/SchoolWidget.xcarchive/Products/Applications/SchoolWidget.app"
+          APPEX="$APP/PlugIns/SchoolWidgetExtension.appex"
+          test -d "$APP" || { echo "::error::SchoolWidget.app not found in xcarchive"; exit 1; }
+          test -f "$APP/SchoolWidget" || { echo "::error::app binary not found"; exit 1; }
+          test -d "$APPEX" || { echo "::error::SchoolWidgetExtension.appex not found in xcarchive"; exit 1; }
+          test -f "$APPEX/SchoolWidgetExtension" || { echo "::error::widget binary not found"; exit 1; }
+          test -f "$APPEX/Info.plist" || { echo "::error::widget Info.plist not found"; exit 1; }
+          echo "OK: SchoolWidget.app + SchoolWidgetExtension.appex in archive"
+          ls -la "$APP/PlugIns"
+
+      - name: Pack unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R "build/SchoolWidget.xcarchive/Products/Applications/SchoolWidget.app" build/Payload/
+          cd build
+          zip -qry SchoolWidget-unsigned.ipa Payload
+          unzip -l SchoolWidget-unsigned.ipa | tee ipa-contents.txt
+          grep -Eq "Payload/SchoolWidget\.app/SchoolWidget" ipa-contents.txt || { echo "::error::app missing in IPA"; exit 1; }
+          grep -Eq "Payload/SchoolWidget\.app/PlugIns/SchoolWidgetExtension\.appex/Info\.plist" ipa-contents.txt || { echo "::error::Widget Extension missing in IPA"; exit 1; }
+          echo "OK: unsigned IPA contains app and Widget Extension"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolWidget-unsigned
+          path: build/SchoolWidget-unsigned.ipa
+          if-no-files-found: error
