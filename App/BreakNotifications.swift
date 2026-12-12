@@ -19,13 +19,9 @@ enum BreakNotifications {
 
         let cal = Calendar.current
         let now = Date()
-        let s = ScheduleEngine.state(schedule: schedule, date: now)
+
 
         // События «началась перемена» = конец каждого урока, у которого есть следующий.
-        let today = schedule.lessons
-            .filter { $0.weekday == ScheduleEngine.weekday(now) }
-            .sorted { ($0.startMin ?? 0) < ($1.startMin ?? 0) }
-
         for dayOffset in 0..<7 {
             guard let day = cal.date(byAdding: .day, value: dayOffset, to: now) else { continue }
             let wd = ScheduleEngine.weekday(day)
@@ -54,6 +50,6 @@ enum BreakNotifications {
                 }
             }
         }
-        _ = s, today
+
     }
 }
