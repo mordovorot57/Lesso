@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: macos-15-intel
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Show toolchain
         run: |
@@ -73,7 +73,7 @@ jobs:
           echo "OK: unsigned IPA contains app and Widget Extension"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: SchoolWidget-unsigned
           path: build/SchoolWidget-unsigned.ipa
