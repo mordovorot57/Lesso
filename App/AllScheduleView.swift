@@ -12,7 +12,7 @@ struct AllScheduleView: View {
                     .padding(.top, 12)
 
                 HStack(spacing: 6) {
-                    ForEach(0..<ScheduleFixture.week.count, id: .self) { i in
+                    ForEach(Array(ScheduleFixture.week.indices), id: \.self) { i in
                         Button {
                             withAnimation(DesignTokens.reducedMotion() ? .easeOut(duration: 0.15) : DesignTokens.pillSpring) { day = i }
                         } label: {

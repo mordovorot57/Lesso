@@ -104,10 +104,11 @@ struct BottomPillBar: View {
     @State private var wiggle: CGFloat = 0
 
     private let items = ["calendar", "square.stack", "viewfinder", "plus"]
+    private let labels = ["Главная", "Всё расписание", "Сканирование", "Добавить вручную"]
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(0..<4, id: .self) { i in
+            ForEach(items.indices, id: \.self) { i in
                 Button {
                     triggerWiggle()
                     select(i)
@@ -119,14 +120,12 @@ struct BottomPillBar: View {
                         }
                         Image(systemName: items[i])
                             .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(tab == i
-                                ? DesignTokens.color("swOnPrimary")
-                                : DesignTokens.color("swTextSecondary"))
+                            .foregroundStyle(iconColor(i))
                     }
                     .frame(width: i == 3 ? 50 : 46, height: 40)
                 }
                 .buttonStyle(JellyButtonStyle())
-                .accessibilityLabel(["Главная", "Всё расписание", "Сканирование", "Добавить вручную"][i])
+                .accessibilityLabel(labels[i])
             }
 
             Button(action: openSettings) {
@@ -145,6 +144,10 @@ struct BottomPillBar: View {
         .overlay(Capsule().stroke(DesignTokens.color("swOutline"), lineWidth: 1))
         .rotationEffect(.degrees(wiggle))
         .padding(.horizontal, 20)
+    }
+
+    private func iconColor(_ i: Int) -> Color {
+        tab == i ? DesignTokens.color("swOnPrimary") : DesignTokens.color("swTextSecondary")
     }
 
     /// Лёгкая еле заметная «тряска» пилюли при смене вкладки.
