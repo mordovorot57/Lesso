@@ -4,159 +4,137 @@ import WidgetKit
 @main
 struct SchoolWidgetApp: App {
     @StateObject private var settings = SettingsStore()
-    @State private var saveStatus = ""
+    @StateObject private var model = ScheduleModel()
 
     var body: some Scene {
         WindowGroup {
-            RootView(settings: settings)
-                .onAppear(perform: diagnoseAppGroup)
+            RootView(settings: settings, model: model)
+                .onAppear {
+                    ScheduleStore.seedIfEmpty()
+                    model.schedule = ScheduleStore.load()
+                    AppGroup.writeMessage("Привет из приложения")
+                    AppSettings.save(settings.values)
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
         }
-    }
-
-    /// Диагностика обмена App Group сохранена от этапа 1, чтобы не сломать рабочий виджет.
-    private func diagnoseAppGroup() {
-        _ = AppGroup.writeMessage("Привет из приложения")
-        AppSettings.save(settings.values)
-        WidgetCenter.shared.reloadAllTimelines()
     }
 }
 
 struct RootView: View {
     @ObservedObject var settings: SettingsStore
+    @ObservedObject var model: ScheduleModel
+    @Environment(\.colorScheme) private var systemScheme
+
     @State private var tab: Int = 0
     @State private var showAccentFlash = false
-    @State private var showSettings = false
+
+    private var dark: Bool {
+        settings.theme.dark ?? (systemScheme == .dark)
+    }
+    private var palette: PaletteValues {
+        Palette.make(accent: settings.accent, dark: dark)
+    }
 
     var body: some View {
         ZStack {
-            BlobBackground(accent: settings.accent)
-                .preferredColorScheme(settings.theme.colorScheme)
-
-            content
-                .preferredColorScheme(settings.theme.colorScheme)
-
-            // Быстрая заливка акцентом перед переходом на страницу добавления
-            if showAccentFlash {
-                DesignTokens.color(settings.accent.colorName)
-                    .ignoresSafeArea()
-                    .transition(.opacity)
-                    .zIndex(10)
-            }
-        }
-        .animation(DesignTokens.reducedMotion() ? .easeOut(duration: 0.15) : DesignTokens.appearSpring,
-                   value: showAccentFlash)
-        .sheet(isPresented: $showSettings) {
-            SettingsView(settings: settings)
-        }
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        ZStack(alignment: .bottom) {
+            BlobBackground(palette: palette)
             VStack(spacing: 0) {
                 switch tab {
-                case 0: TodayView(settings: settings)
-                case 1: AllScheduleView(settings: settings)
-                case 2: ScanPlaceholderView(settings: settings)
-                case 3: AddLessonView(settings: settings)
-                default: TodayView(settings: settings)
+                case 0: TodayView(model: model, palette: palette, goToAdd: { select(3) })
+                case 1: AllScheduleView(model: model, palette: palette)
+                case 2: ImportView(model: model, palette: palette)
+                case 3: LessonEditorView(model: model, palette: palette, lesson: nil)
+                case 4: SettingsView(settings: settings, palette: palette)
+                default: TodayView(model: model, palette: palette, goToAdd: { select(3) })
                 }
-                Spacer(minLength: 70)
+                Spacer(minLength: 0)
+                BottomPillBar(tab: $tab, palette: palette, onSelect: select)
+                    .padding(.bottom, 8)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            bottomBar
-                .padding(.bottom, 8)
+            if showAccentFlash {
+                palette.primary.ignoresSafeArea().transition(.opacity).zIndex(10)
+            }
         }
-        .ignoresSafeArea(edges: .bottom)
+        .preferredColorScheme(settings.theme.colorScheme)
+        .environment(\.swPalette, palette)
+        .animation(DesignTokens.reducedMotion() ? .easeOut(duration: 0.15) : DesignTokens.appearSpring,
+                   value: showAccentFlash)
     }
 
     private func select(_ index: Int) {
         guard index != tab else { return }
         if index == 3 {
-            // «Быстрая заливка на весь экран акцентом, а потом переход»
             showAccentFlash = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
                 tab = 3
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
-                    showAccentFlash = false
-                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) { showAccentFlash = false }
             }
         } else {
-            withAnimation(DesignTokens.reducedMotion() ? .easeOut(duration: 0.15) : DesignTokens.appearSpring) {
-                tab = index
-            }
+            withAnimation(DesignTokens.reducedMotion() ? .easeOut(duration: 0.15) : DesignTokens.appearSpring) { tab = index }
         }
     }
-
-    private var bottomBar: some View { BottomPillBar(tab: tab, accent: settings.accent, select: select, openSettings: { showSettings = true }) }
 }
 
-// MARK: - Нижняя пилюля с «тряской» при переходах
+private struct PaletteKey: EnvironmentKey {
+    static let defaultValue = Palette.make(accent: .orange, dark: false)
+}
+extension EnvironmentValues {
+    var swPalette: PaletteValues {
+        get { self[PaletteKey.self] }
+        set { self[PaletteKey.self] = newValue }
+    }
+}
+
+// MARK: - Нижняя пилюля: горизонтальная «тряска» (влево-вправо)
 
 struct BottomPillBar: View {
-    var tab: Int
-    var accent: Accent
-    var select: (Int) -> Void
-    var openSettings: () -> Void
+    @Binding var tab: Int
+    var palette: PaletteValues
+    var onSelect: (Int) -> Void
 
     @Namespace private var ns
-    @State private var wiggle: CGFloat = 0
-
-    private let items = ["calendar", "square.stack", "viewfinder", "plus"]
-    private let labels = ["Главная", "Всё расписание", "Сканирование", "Добавить вручную"]
+    @State private var shift: CGFloat = 0
+    private let items = ["calendar", "square.stack", "viewfinder", "plus", "gearshape"]
+    private let labels = ["Главная", "Всё расписание", "Сканирование", "Добавить вручную", "Настройки"]
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 4) {
             ForEach(items.indices, id: \.self) { i in
                 Button {
                     triggerWiggle()
-                    select(i)
+                    onSelect(i)
                 } label: {
                     ZStack {
                         if tab == i {
-                            Capsule().fill(DesignTokens.color(accent.colorName))
+                            Capsule().fill(palette.primary)
                                 .matchedGeometryEffect(id: "active", in: ns)
                         }
                         Image(systemName: items[i])
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(iconColor(i))
                     }
-                    .frame(width: i == 3 ? 50 : 46, height: 40)
+                    .frame(width: i == 3 ? 46 : 42, height: 38)
                 }
                 .buttonStyle(JellyButtonStyle())
                 .accessibilityLabel(labels[i])
             }
-
-            Button(action: openSettings) {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DesignTokens.color("swTextSecondary"))
-                    .frame(width: 40, height: 40)
-            }
-            .buttonStyle(JellyButtonStyle())
-            .accessibilityLabel("Настройки")
         }
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(
-            Capsule().fill(DesignTokens.color("swSurfaceElevated").opacity(0.92))
-        )
-        .overlay(Capsule().stroke(DesignTokens.color("swOutline"), lineWidth: 1))
-        .rotationEffect(.degrees(wiggle))
+        .padding(.horizontal, 7).padding(.vertical, 6)
+        .background(Capsule().fill(palette.elevated.opacity(0.94)))
+        .overlay(Capsule().stroke(palette.outline, lineWidth: 1))
+        .offset(x: shift)
         .padding(.horizontal, 20)
     }
 
-    private func iconColor(_ i: Int) -> Color {
-        tab == i ? DesignTokens.color("swOnPrimary") : DesignTokens.color("swTextSecondary")
-    }
+    private func iconColor(_ i: Int) -> Color { tab == i ? palette.onPrimary : palette.textSecondary }
 
-    /// Лёгкая еле заметная «тряска» пилюли при смене вкладки.
+    /// Тряска строго по горизонтали, еле заметная.
     private func triggerWiggle() {
         guard !DesignTokens.reducedMotion() else { return }
-        wiggle = -1.4
-        withAnimation(DesignTokens.pillSpring) { wiggle = 1.4 }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-            withAnimation(DesignTokens.pillSpring) { wiggle = 0 }
+        shift = -2.0
+        withAnimation(DesignTokens.pillSpring) { shift = 2.0 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.11) {
+            withAnimation(DesignTokens.pillSpring) { shift = 0 }
         }
     }
 }

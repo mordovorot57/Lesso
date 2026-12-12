@@ -1,51 +1,66 @@
 import SwiftUI
 import WidgetKit
 
-struct MessageEntry: TimelineEntry {
+struct ScheduleEntry: TimelineEntry {
     let date: Date
-    let message: String
     let accent: Accent
     let theme: ThemeMode
+    let current: Lesson?
+    let minutesLeft: Int?
+    let next: [Lesson]
+    /// Явно посчитанная «тёмность»: системная Color Scheme виджета нам неподконтрольна.
+    let dark: Bool
+    var palette: PaletteValues { Palette.make(accent: accent, dark: dark) }
 }
 
-struct MessageProvider: TimelineProvider {
-    func placeholder(in context: Context) -> MessageEntry {
-        MessageEntry(date: Date(), message: "Загрузка…", accent: .orange, theme: .system)
+struct ScheduleProvider: TimelineProvider {
+    func placeholder(in context: Context) -> ScheduleEntry {
+        ScheduleEntry(date: Date(), accent: .orange, theme: .system,
+                      current: nil, minutesLeft: nil, next: [], dark: false)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (MessageEntry) -> Void) {
+    func getSnapshot(in context: Context, completion: @escaping (ScheduleEntry) -> Void) {
         completion(makeEntry())
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<MessageEntry>) -> Void) {
-        let now = Date()
-        let in15 = Calendar.current.date(byAdding: .minute, value: 15, to: now) ?? now
-        let in30 = Calendar.current.date(byAdding: .minute, value: 30, to: now) ?? now
+    func getTimeline(in context: Context, completion: @escaping (Timeline<ScheduleEntry>) -> Void) {
         let e = makeEntry()
-        let entries = [
-            MessageEntry(date: now, message: e.message, accent: e.accent, theme: e.theme),
-            MessageEntry(date: in15, message: e.message, accent: e.accent, theme: e.theme)
-        ]
-        completion(Timeline(entries: entries, policy: .after(in30)))
+        let schedule = ScheduleStore.load()
+        let boundary = ScheduleEngine.nextBoundary(schedule: schedule, after: Date())
+            ?? Calendar.current.date(byAdding: .hour, value: 1, to: Date())!
+        // Пересчитываем состояние на каждую границу урока.
+        var entries: [ScheduleEntry] = [e]
+        var cursor = Date()
+        for _ in 0..<12 {
+            guard let next = Calendar.current.date(byAdding: .minute, value: 45, to: cursor) else { break }
+            if next > Calendar.current.date(byAdding: .day, value: 1, to: Date())! { break }
+            let s = ScheduleEngine.state(schedule: schedule, date: next)
+            entries.append(ScheduleEntry(date: next, accent: e.accent, theme: e.theme,
+                                        current: s.current, minutesLeft: s.minutesLeft,
+                                        next: s.next, dark: e.dark))
+            cursor = next
+        }
+        completion(Timeline(entries: entries, policy: .after(boundary)))
     }
 
-    private func makeEntry() -> MessageEntry {
+    private func makeEntry() -> ScheduleEntry {
         let v = AppSettings.load()
-        return MessageEntry(date: Date(),
-                            message: AppGroup.readMessage() ?? "Нет данных из приложения",
-                            accent: AppSettings.accent(v),
-                            theme: AppSettings.theme(v))
+        let theme = AppSettings.theme(v)
+        let dark = theme.dark ?? false   // системную схему виджет не выдаёт; явно = false
+        let s = ScheduleEngine.state(schedule: ScheduleStore.load())
+        return ScheduleEntry(date: Date(), accent: AppSettings.accent(v), theme: theme,
+                             current: s.current, minutesLeft: s.minutesLeft, next: s.next, dark: dark)
     }
 }
 
 struct SchoolWidgetWidget: Widget {
     let kind = "SchoolWidgetWidget"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: MessageProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: ScheduleProvider()) { entry in
             SchoolWidgetView(entry: entry)
         }
         .configurationDisplayName("School Widget")
-        .description("Расписание в едином стиле с приложением.")
+        .description("Текущий урок и расписание в стиле приложения.")
         .supportedFamilies([.systemSmall, .systemMedium,
                             .accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
