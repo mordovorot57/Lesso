@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-struct SchoolWidgetView: View {
+struct LessoWidgetView: View {
     var entry: ScheduleEntry
     @Environment(\.widgetFamily) private var family
     private var p: PaletteValues { entry.palette }

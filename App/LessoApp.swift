@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct SchoolWidgetApp: App {
+struct LessoApp: App {
     @StateObject private var settings = SettingsStore()
     @StateObject private var model = ScheduleModel()
 
@@ -14,6 +14,8 @@ struct SchoolWidgetApp: App {
                     model.schedule = ScheduleStore.load()
                     AppGroup.writeMessage("Привет из приложения")
                     AppSettings.save(settings.values)
+                    AppIcon.apply(settings.icon)
+                    BreakNotifications.reschedule(schedule: model.schedule, enabled: settings.values.breakAlerts)
                     WidgetCenter.shared.reloadAllTimelines()
                 }
         }

@@ -9,6 +9,8 @@ enum AppSettings {
     struct Values: Codable, Equatable {
         var theme: String = "system"     // ThemeMode.rawValue
         var accent: String = "orange"    // Accent.rawValue
+        var icon: String = ""            // "" = основная иконка
+        var breakAlerts: Bool = true     // пуш при начале перемены
     }
 
     static var fileURL: URL? {
@@ -54,5 +56,9 @@ final class SettingsStore: ObservableObject {
     var accent: Accent {
         get { AppSettings.accent(values) }
         set { values.accent = newValue.rawValue }
+    }
+    var icon: AppIcon {
+        get { AppIcon(rawValue: values.icon) ?? .orange }
+        set { values.icon = newValue.rawValue }
     }
 }

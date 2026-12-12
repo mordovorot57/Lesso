@@ -53,13 +53,13 @@ struct ScheduleProvider: TimelineProvider {
     }
 }
 
-struct SchoolWidgetWidget: Widget {
-    let kind = "SchoolWidgetWidget"
+struct LessoWidget: Widget {
+    let kind = "LessoWidget"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ScheduleProvider()) { entry in
-            SchoolWidgetView(entry: entry)
+            LessoWidgetView(entry: entry)
         }
-        .configurationDisplayName("School Widget")
+        .configurationDisplayName("Lesso")
         .description("Текущий урок и расписание в стиле приложения.")
         .supportedFamilies([.systemSmall, .systemMedium,
                             .accessoryInline, .accessoryCircular, .accessoryRectangular])
@@ -67,6 +67,6 @@ struct SchoolWidgetWidget: Widget {
 }
 
 @main
-struct SchoolWidgetBundle: WidgetBundle {
-    var body: some Widget { SchoolWidgetWidget() }
+struct LessoBundle: WidgetBundle {
+    var body: some Widget { LessoWidget() }
 }

@@ -4,7 +4,7 @@ import Foundation
 /// Файл добавлен в Target Membership обоих таргетов (см. project.yml).
 enum AppGroup {
     // ЗАМЕНИТЬ 1/3: тот же id, что в обоих .entitlements
-    static let identifier = "group.PLACEHOLDER_TEAM_ID.schoolwidget.shared"
+    static let identifier = "group.PLACEHOLDER_TEAM_ID.lesso.shared"
 
     static let messageFileName = "test-message.txt"
 

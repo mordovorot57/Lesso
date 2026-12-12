@@ -5,10 +5,21 @@ struct LessonEditorView: View {
     @ObservedObject var model: ScheduleModel
     var palette: PaletteValues
     var lesson: Lesson?
+    var defaultWeekday: Int = ScheduleEngine.weekday()
 
     @Environment(\.dismiss) private var dismiss
-    @State private var draft = Lesson()
+    @State private var draft: Lesson
     @State private var showDelete = false
+
+    init(model: ScheduleModel, palette: PaletteValues, lesson: Lesson?, defaultWeekday: Int = ScheduleEngine.weekday()) {
+        self.model = model
+        self.palette = palette
+        self.lesson = lesson
+        self.defaultWeekday = defaultWeekday
+        var initial = lesson ?? Lesson()
+        if lesson == nil { initial.weekday = defaultWeekday }
+        _draft = State(initialValue: initial)
+    }
 
     private var isNew: Bool { lesson == nil }
 
@@ -66,7 +77,6 @@ struct LessonEditorView: View {
                 }
             }
         }
-        .onAppear { if let lesson { draft = lesson } }
     }
 
     private func save() {

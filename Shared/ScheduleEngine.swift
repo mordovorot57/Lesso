@@ -8,8 +8,11 @@ enum ScheduleEngine {
         let next: [Lesson]
     }
 
+    /// ISO-нумерация, совпадает с Lesson.weekday: 1 = Пн ... 7 = Вс.
+    /// Calendar.component(.weekday) даёт 1 = Вс — это и было причиной бага.
     static func weekday(_ date: Date = Date()) -> Int {
-        Calendar.current.component(.weekday, from: date)
+        let apple = Calendar.current.component(.weekday, from: date)
+        return apple == 1 ? 7 : apple - 1
     }
 
     static func nowMinute(_ date: Date = Date()) -> Int {

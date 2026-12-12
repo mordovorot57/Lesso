@@ -53,7 +53,7 @@ struct AllScheduleView: View {
             .padding(.horizontal, 20).padding(.bottom, 20)
         }
         .sheet(item: $editing) { l in
-            LessonEditorView(model: model, palette: palette, lesson: l)
+            LessonEditorView(model: model, palette: palette, lesson: l, defaultWeekday: day)
         }
     }
 }
