@@ -30,10 +30,10 @@ open SchoolWidget.xcodeproj
 ## 3. Сборка
 
 Workflow `.github/workflows/build.yml`: push в `main` или `workflow_dispatch`.
-Раннер `macos-14`, шаги: XcodeGen → проверка сгенерированного проекта и обоих таргетов
+Раннер `macos-15-intel` (стандартный Intel, Xcode 16.4 / Swift 6.1.2), шаги: `actions/checkout@v6` (обязательно v6.0.3+: исправлен checkout для SHA-256-репозиториев), XcodeGen → проверка сгенерированного проекта и обоих таргетов
 (через `xcodebuild -list`, `plutil`) → `xcodebuild ... clean archive CODE_SIGNING_ALLOWED=NO`
 → проверка `SchoolWidget.app` и `SchoolWidgetExtension.appex` в архиве
-→ `Payload/` → `zip` → проверка содержимого IPA → `actions/upload-artifact`.
+→ `Payload/` → `zip` → проверка содержимого IPA → `actions/upload-artifact@v6`.
 Артефакт: `SchoolWidget-unsigned`.
 
 `SchoolWidgetExtension.appex` уже лежит внутри `.app/PlugIns/` в архиве,
@@ -67,7 +67,19 @@ Workflow `.github/workflows/build.yml`: push в `main` или `workflow_dispatch
    (вызов `WidgetCenter.shared.reloadAllTimelines()`).
 4. Если виджет показывает «Нет данных из приложения» — см. раздел 4.
 
-## 6. Что намеренно не сделано
+## 6. Первая успешная сборка
+
+Run `48978661107` (коммит `1a04108`) — все 10 шагов success, артефакт
+`SchoolWidget-unsigned` (~25 КБ) содержит `.app` и `.appex`.
+
+Два важных урока по инфраструктуре:
+- label `macos-14` резолвился в недоступную конфигурацию `macos-14-arm64-us-default`,
+  `macos-14-large` — платный larger runner, `macos-13` — снятый с эксплуатации.
+  Рабочий вариант для приватного репозитория — `macos-15-intel`.
+- Репозиторий создан с object format **SHA-256**; `actions/checkout@v4` инициализировал
+  sha1-репозиторий и падал на `couldn't find remote ref <64 hex>`. Лечится `checkout@v6`.
+
+## 7. Что намеренно не сделано
 
 Нет интерактивных виджетов (iOS 17+), SwiftData, `@Observable`, `.containerBackground`,
 зависимостей и App Group-синхронизации через UserDefaults (пока хватает одного файла).
