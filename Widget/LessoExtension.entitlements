@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.PLACEHOLDER_TEAM_ID.lesso.shared</string>
+		<string>group.PLACEHOLDER_TEAM_ID.schoolwidget.shared</string>
 	</array>
 </dict>
 </plist>

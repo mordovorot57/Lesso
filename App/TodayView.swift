@@ -5,8 +5,9 @@ struct TodayView: View {
     var palette: PaletteValues
     var goToAdd: () -> Void
     @State private var editing: Lesson? = nil
+    @State private var now = Date()
 
-    private var state: ScheduleEngine.Now { ScheduleEngine.state(schedule: model.schedule) }
+    private var state: ScheduleEngine.Now { ScheduleEngine.state(schedule: model.schedule, date: now) }
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -33,6 +34,7 @@ struct TodayView: View {
             }
             .padding(.horizontal, 20).padding(.bottom, 20)
         }
+        .onReceive(Timer.publish(every: 20, on: .main, in: .common).autoconnect()) { now = $0 }
         .sheet(item: $editing) { l in
             LessonEditorView(model: model, palette: palette, lesson: l)
         }

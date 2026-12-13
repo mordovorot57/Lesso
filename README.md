@@ -23,13 +23,13 @@
 
 ## Где заменить placeholder
 
-Везде используется `group.PLACEHOLDER_TEAM_ID.lesso.shared`. Замените на `group.<ВАШ_TEAM_ID>.<имя>` **в трёх местах**:
+Везде используется `group.PLACEHOLDER_TEAM_ID.schoolwidget.shared`. Замените на `group.<ВАШ_TEAM_ID>.<имя>` **в трёх местах**:
 
 1. `Shared/AppGroup.swift` — `AppGroup.identifier`
 2. `App/Lesso.entitlements`
 3. `Widget/LessoExtension.entitlements`
 
-Все три значения должны совпадать посимвольно. Bundle ID: `com.lesso.app` и `com.lesso.app.widget`.
+Все три значения должны совпадать посимвольно. Bundle ID (не менялся при ребрендинге, чтобы сохранить выданные entitlements): `com.schoolwidget.app` и `com.schoolwidget.app.widget`. Имя проекта, таргетов и файлов — Lesso.
 
 ## Генерация проекта
 

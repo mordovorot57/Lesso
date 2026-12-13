@@ -4,12 +4,18 @@ import Foundation
 /// Файл добавлен в Target Membership обоих таргетов (см. project.yml).
 enum AppGroup {
     // ЗАМЕНИТЬ 1/3: тот же id, что в обоих .entitlements
-    static let identifier = "group.PLACEHOLDER_TEAM_ID.lesso.shared"
+    static let identifier = "group.PLACEHOLDER_TEAM_ID.schoolwidget.shared"
 
     static let messageFileName = "test-message.txt"
 
     static var containerURL: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier)
+    }
+
+    /// Если entitlements не выдали общий контейнер — не теряем данные:
+    /// сохраняем в Documents приложения (виджет в этом случае читать не сможет).
+    static var writableURL: URL? {
+        containerURL ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
     }
 
     static var messageURL: URL? {

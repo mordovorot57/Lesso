@@ -30,6 +30,7 @@ jobs:
           test -f Widget/Info.plist || { echo "::error::Widget/Info.plist was not generated"; exit 1; }
           test -f App/Lesso.entitlements || { echo "::error::app entitlements missing"; exit 1; }
           test -f Widget/LessoExtension.entitlements || { echo "::error::widget entitlements missing"; exit 1; }
+          plutil -p App/Info.plist | grep -q "CFBundleAlternateIcons" || { echo "::error::CFBundleAlternateIcons missing in app Info.plist"; exit 1; }
           plutil -p Widget/Info.plist | grep -q "com.apple.widgetkit-extension" || { echo "::error::NSExtensionPointIdentifier missing in widget Info.plist"; exit 1; }
           xcodebuild -list -project Lesso.xcodeproj | tee build/xcodebuild-list.txt
           grep -q "LessoExtension" build/xcodebuild-list.txt || { echo "::error::LessoExtension target not found"; exit 1; }
