@@ -82,7 +82,7 @@ Workflow `.github/workflows/build.yml` запускается при push в `ma
 ## Установка и ограничения
 
 - IPA неподписанный: entitlements при сборке не вшиваются. Требуется установка через AppSync Unified / `ldid` на Dopamine с сохранением `com.apple.security.application-groups` у обоих таргетов.
-- TrollStore на iOS 16.7.x (кроме 16.7 RC, 20H18) не поддерживается.
+- TrollStore поддерживается только в lite версии.
 - `containermanagerd` должен создать общий контейнер. Если виджет пустой, проверьте entitlements через `ldid -e`.
 - Может потребоваться `uicache` / respring для регистрации appex.
 - Палитра виджета при `theme = system` отображается в светлом варианте: WidgetKit не передаёт расширению системную Color Scheme.
@@ -91,6 +91,16 @@ Workflow `.github/workflows/build.yml` запускается при push в `ma
 ---
 
 # 🇬🇧 English
+
+🇬🇧 Screenshots
+
+<p align="center">
+  <img src="Screenshots/home.PNG" width="180" alt="Home">
+  <img src="Screenshots/schedule.PNG" width="180" alt="Schedule">
+  <img src="Screenshots/scan.PNG" width="180" alt="Timetable import">
+  <img src="Screenshots/add_new.PNG" width="180" alt="Add lesson">
+  <img src="Screenshots/settings.PNG" width="180" alt="Settings">
+</p>
 
 ## About
 
@@ -164,7 +174,7 @@ Build artifact: `Lesso-unsigned`.
 ## Installation and Limitations
 
 - The IPA is unsigned: entitlements are not embedded during the build. Installation requires AppSync Unified / `ldid` on Dopamine, while preserving `com.apple.security.application-groups` for both targets.
-- TrollStore is not supported on iOS 16.7.x (except iOS 16.7 RC, build 20H18).
+- TrollStore is supported only on lite version.
 - `containermanagerd` must create the shared container. If the widget is empty, check entitlements using `ldid -e`.
 - `uicache` / respring may be required to register the appex.
 - When `theme = system`, the widget uses a light palette because WidgetKit does not pass the system Color Scheme to the extension.
