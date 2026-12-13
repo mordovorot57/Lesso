@@ -1,4 +1,4 @@
-Lesso
+**LESSO**
 
 <p align="left">
   <img src="Icons/LessoGreen.png" width="220" alt="Lesso">
