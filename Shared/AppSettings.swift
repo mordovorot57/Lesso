@@ -14,7 +14,7 @@ enum AppSettings {
     }
 
     static var fileURL: URL? {
-        AppGroup.writableURL?.appendingPathComponent(settingsFileName)
+        AppGroup.containerURL?.appendingPathComponent(settingsFileName)
     }
 
     static func load() -> Values {

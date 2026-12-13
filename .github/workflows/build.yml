@@ -45,9 +45,9 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -archivePath "$PWD/build/Lesso.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ALLOWED=YES \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_IDENTITY="-" \
             clean archive
 
       - name: Verify archive contents
@@ -59,6 +59,11 @@ jobs:
           test -d "$APPEX" || { echo "::error::LessoExtension.appex not found in xcarchive"; exit 1; }
           test -f "$APPEX/LessoExtension" || { echo "::error::widget binary not found"; exit 1; }
           test -f "$APPEX/Info.plist" || { echo "::error::widget Info.plist not found"; exit 1; }
+          echo "--- embedded entitlements ---"
+          codesign -d --entitlements :- "$APP/Lesso" 2>/dev/null | tee app-ent.xml
+          codesign -d --entitlements :- "$APPEX/LessoExtension" 2>/dev/null | tee appex-ent.xml
+          grep -q "com.apple.security.application-groups" app-ent.xml || { echo "::error::app entitlements not embedded"; exit 1; }
+          grep -q "com.apple.security.application-groups" appex-ent.xml || { echo "::error::widget entitlements not embedded"; exit 1; }
           echo "OK: Lesso.app + LessoExtension.appex in archive"
           ls -la "$APP/PlugIns"
 
