@@ -2,9 +2,9 @@
 
 <img src="Icons/LessoGreen.png" width="220" align="left" alt="Lesso">
 
-Нативное iOS-приложение школьного расписания с WidgetKit-виджетами. Полностью локальное и оффлайновое.
+Нативное iOS-приложение школьного расписания. Полностью локальное и оффлайновое.
 
-**Было School Widget → ребрендинг в Lesso (2026-12-12).**
+**Lesso.**
 
 ## Возможности
 
@@ -20,7 +20,7 @@
 
 ## Требования
 
-- iOS 16.0+, iPhone 8 (A11), джейлбрейк Dopamine (rootless).
+- iOS 16.0+, iPhone 8 (A11), джейлбрейк rootless Или rootful.
 - Без платного Apple Developer Account, без внешних зависимостей, без Mac (сборка в GitHub Actions).
 
 ## Где заменить placeholder
