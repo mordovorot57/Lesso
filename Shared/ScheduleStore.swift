@@ -4,7 +4,7 @@ import Foundation
 /// Приложение пишет, виджет читает. Никаких других хранилищ.
 enum ScheduleStore {
     static let fileName = "schedule.json"
-    static var fileURL: URL? { AppGroup.containerURL?.appendingPathComponent(fileName) }
+    static var fileURL: URL? { AppGroup.writableURL?.appendingPathComponent(fileName) }
 
     static func load() -> Schedule {
         guard let url = fileURL,

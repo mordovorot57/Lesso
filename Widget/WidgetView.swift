@@ -8,26 +8,12 @@ struct LessoWidgetView: View {
 
     var body: some View {
         Group {
-            if !entry.hasGroup { noGroupView } else {
             switch family {
             case .accessoryInline: inlineView
             case .accessoryCircular: circularView
             case .accessoryRectangular: rectangularView
             case .systemMedium: mediumView
             default: smallView
-            }
-            }
-        }
-    }
-
-    /// Диагностика: виджет жив, но общего контейнера нет.
-    private var noGroupView: some View {
-        ZStack {
-            p.background.ignoresSafeArea()
-            VStack(spacing: 6) {
-                Image(systemName: "exclamationmark.triangle").foregroundStyle(p.primary)
-                Text("Нет App Group").font(.caption.weight(.bold)).foregroundStyle(p.text)
-                Text("Проверьте entitlements").font(.caption2).foregroundStyle(p.textSecondary)
             }
         }
     }
