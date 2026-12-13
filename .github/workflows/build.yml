@@ -45,9 +45,9 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -archivePath "$PWD/build/Lesso.xcarchive" \
-            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_IDENTITY="" \
             clean archive
 
       - name: Verify archive contents
@@ -59,11 +59,6 @@ jobs:
           test -d "$APPEX" || { echo "::error::LessoExtension.appex not found in xcarchive"; exit 1; }
           test -f "$APPEX/LessoExtension" || { echo "::error::widget binary not found"; exit 1; }
           test -f "$APPEX/Info.plist" || { echo "::error::widget Info.plist not found"; exit 1; }
-          echo "--- embedded entitlements ---"
-          codesign -d --entitlements :- "$APP/Lesso" 2>/dev/null | tee app-ent.xml
-          codesign -d --entitlements :- "$APPEX/LessoExtension" 2>/dev/null | tee appex-ent.xml
-          grep -q "com.apple.security.application-groups" app-ent.xml || { echo "::error::app entitlements not embedded"; exit 1; }
-          grep -q "com.apple.security.application-groups" appex-ent.xml || { echo "::error::widget entitlements not embedded"; exit 1; }
           echo "OK: Lesso.app + LessoExtension.appex in archive"
           ls -la "$APP/PlugIns"
 
@@ -72,7 +67,15 @@ jobs:
           mkdir -p build/Payload
           cp -R "build/Lesso.xcarchive/Products/Applications/Lesso.app" build/Payload/
           cd build
-          # Подпись и entitlements выдаёт пользователь через fakesign после установки.
+          # Fakesign всего бандла с entitlements: appex подписываем первым, затем .app.
+          # Без этого виджет не видит общий контейнер, а alternate icons не работают.
+          codesign -f -s - --entitlements ../Widget/LessoExtension.entitlements Payload/Lesso.app/PlugIns/LessoExtension.appex
+          codesign -f -s - --entitlements ../App/Lesso.entitlements Payload/Lesso.app
+          echo "--- embedded entitlements ---"
+          codesign -d --entitlements :- Payload/Lesso.app 2>/dev/null | tee app-ent.xml
+          codesign -d --entitlements :- Payload/Lesso.app/PlugIns/LessoExtension.appex 2>/dev/null | tee appex-ent.xml
+          grep -q "com.apple.security.application-groups" app-ent.xml || { echo "::error::app entitlements not embedded"; exit 1; }
+          grep -q "com.apple.security.application-groups" appex-ent.xml || { echo "::error::widget entitlements not embedded"; exit 1; }
           zip -qry Lesso-unsigned.ipa Payload
           unzip -l Lesso-unsigned.ipa | tee ipa-contents.txt
           grep -Eq "Payload/Lesso\.app/Lesso" ipa-contents.txt || { echo "::error::app missing in IPA"; exit 1; }
