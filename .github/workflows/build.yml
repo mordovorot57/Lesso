@@ -71,8 +71,12 @@ jobs:
           # поэтому appex не видел общий контейнер и показывал пустое расписание.
           codesign -f -s - --entitlements ../App/Lesso.entitlements --generate-entitlement-der Payload/Lesso.app/Lesso
           codesign -f -s - --entitlements ../Widget/LessoExtension.entitlements --generate-entitlement-der Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension
-          codesign -d --entitlements :- Payload/Lesso.app/Lesso 2>&1 | grep -q "application-groups" || { echo "::error::app entitlements not embedded"; exit 1; }
-          codesign -d --entitlements :- Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension 2>&1 | grep -q "application-groups" || { echo "::error::widget entitlements not embedded"; exit 1; }
+          echo "--- app entitlements ---"
+          codesign -d --entitlements :- --xml Payload/Lesso.app/Lesso 2>/dev/null | tee app-ent.xml
+          echo "--- widget entitlements ---"
+          codesign -d --entitlements :- --xml Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension 2>/dev/null | tee widget-ent.xml
+          grep -q "com.apple.security.application-groups" app-ent.xml || { echo "::error::app entitlements not embedded"; exit 1; }
+          grep -q "com.apple.security.application-groups" widget-ent.xml || { echo "::error::widget entitlements not embedded"; exit 1; }
           zip -qry Lesso-unsigned.ipa Payload
           unzip -l Lesso-unsigned.ipa | tee ipa-contents.txt
           grep -Eq "Payload/Lesso\.app/Lesso" ipa-contents.txt || { echo "::error::app missing in IPA"; exit 1; }
