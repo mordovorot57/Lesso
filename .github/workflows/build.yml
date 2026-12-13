@@ -69,11 +69,8 @@ jobs:
           cd build
           # Fakesign всего бандла с entitlements: appex подписываем первым, затем .app.
           # Без этого виджет не видит общий контейнер, а alternate icons не работают.
-          codesign -f -s - --entitlements ../Widget/LessoExtension.entitlements --generate-entitlement-der Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension
-          codesign -f -s - --entitlements ../App/Lesso.entitlements --generate-entitlement-der Payload/Lesso.app/Lesso
-          echo "--- entitlements strings (informational) ---"
-          strings Payload/Lesso.app/Lesso | grep "application-groups" || true
-          strings Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension | grep "application-groups" || true
+          # Намеренно без подписи: TrollStore Lite сам подписывает IPA и выдаёт entitlements.
+          # Наша ad-hoc подпись в CI ломала создание App Group контейнера для appex.
           zip -qry Lesso-unsigned.ipa Payload
           unzip -l Lesso-unsigned.ipa | tee ipa-contents.txt
           grep -Eq "Payload/Lesso\.app/Lesso" ipa-contents.txt || { echo "::error::app missing in IPA"; exit 1; }

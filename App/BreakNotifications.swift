@@ -15,7 +15,8 @@ enum BreakNotifications {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         guard enabled else { return }
-        requestAuthorization()
+        // Разрешение запрашивается один раз при включении тумблера в настройках.
+        // Повторный запрос при каждом запуске показывал системный alert.
 
         let cal = Calendar.current
         let now = Date()

@@ -92,8 +92,9 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 20).padding(.bottom, 20)
         }
-        .onChange(of: settings.values.breakAlerts) { _ in
-            BreakNotifications.reschedule(schedule: ScheduleStore.load(), enabled: settings.values.breakAlerts)
+        .onChange(of: settings.values.breakAlerts) { newValue in
+            if newValue { BreakNotifications.requestAuthorization() }
+            BreakNotifications.reschedule(schedule: ScheduleStore.load(), enabled: newValue)
         }
     }
 
