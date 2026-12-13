@@ -1,6 +1,12 @@
-# Lesso
+Lesso
 
-<img src="Icons/LessoGreen.png" width="220" align="left" alt="Lesso">
+<p align="left">
+  <img src="Icons/LessoGreen.png" width="220" alt="Lesso">
+</p>
+
+🇷🇺 Скриншоты
+
+<p align="center">   <img src="Screenshots/home.PNG" width="180" alt="Главный экран">   <img src="Screenshots/shedule.PNG" width="180" alt="Расписание">   <img src="Screenshots/scan.PNG" width="180" alt="Импорт расписания">   <img src="Screenshots/add_new.PNG" width="180" alt="Добавление урока">   <img src="Screenshots/settings.PNG" width="180" alt="Настройки"> </p>
 
 **Нативное iOS-приложение школьного расписания. Полностью локальное и оффлайновое.**
 
