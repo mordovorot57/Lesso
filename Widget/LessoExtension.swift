@@ -10,13 +10,14 @@ struct ScheduleEntry: TimelineEntry {
     let next: [Lesson]
     /// Явно посчитанная «тёмность»: системная Color Scheme виджета нам неподконтрольна.
     let dark: Bool
+    let hasGroup: Bool
     var palette: PaletteValues { Palette.make(accent: accent, dark: dark) }
 }
 
 struct ScheduleProvider: TimelineProvider {
     func placeholder(in context: Context) -> ScheduleEntry {
         ScheduleEntry(date: Date(), accent: .orange, theme: .system,
-                      current: nil, minutesLeft: nil, next: [], dark: false)
+                      current: nil, minutesLeft: nil, next: [], dark: false, hasGroup: true)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ScheduleEntry) -> Void) {
@@ -37,7 +38,7 @@ struct ScheduleProvider: TimelineProvider {
             let s = ScheduleEngine.state(schedule: schedule, date: next)
             entries.append(ScheduleEntry(date: next, accent: e.accent, theme: e.theme,
                                         current: s.current, minutesLeft: s.minutesLeft,
-                                        next: s.next, dark: e.dark))
+                                        next: s.next, dark: e.dark, hasGroup: e.hasGroup))
             cursor = next
         }
         completion(Timeline(entries: entries, policy: .after(boundary)))
@@ -49,7 +50,8 @@ struct ScheduleProvider: TimelineProvider {
         let dark = theme.dark ?? false   // системную схему виджет не выдаёт; явно = false
         let s = ScheduleEngine.state(schedule: ScheduleStore.load())
         return ScheduleEntry(date: Date(), accent: AppSettings.accent(v), theme: theme,
-                             current: s.current, minutesLeft: s.minutesLeft, next: s.next, dark: dark)
+                             current: s.current, minutesLeft: s.minutesLeft, next: s.next,
+                             dark: dark, hasGroup: AppGroup.containerURL != nil)
     }
 }
 

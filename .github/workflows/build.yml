@@ -67,6 +67,12 @@ jobs:
           mkdir -p build/Payload
           cp -R "build/Lesso.xcarchive/Products/Applications/Lesso.app" build/Payload/
           cd build
+          # Ad-hoc подпись с entitlements: CODE_SIGNING_ALLOWED=NO их не вшивает,
+          # поэтому appex не видел общий контейнер и показывал пустое расписание.
+          codesign -f -s - --entitlements ../App/Lesso.entitlements --generate-entitlement-der Payload/Lesso.app/Lesso
+          codesign -f -s - --entitlements ../Widget/LessoExtension.entitlements --generate-entitlement-der Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension
+          codesign -d --entitlements :- Payload/Lesso.app/Lesso 2>&1 | grep -q "application-groups" || { echo "::error::app entitlements not embedded"; exit 1; }
+          codesign -d --entitlements :- Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension 2>&1 | grep -q "application-groups" || { echo "::error::widget entitlements not embedded"; exit 1; }
           zip -qry Lesso-unsigned.ipa Payload
           unzip -l Lesso-unsigned.ipa | tee ipa-contents.txt
           grep -Eq "Payload/Lesso\.app/Lesso" ipa-contents.txt || { echo "::error::app missing in IPA"; exit 1; }
