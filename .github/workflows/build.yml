@@ -72,8 +72,8 @@ jobs:
           codesign -f -s - --entitlements ../Widget/LessoExtension.entitlements Payload/Lesso.app/PlugIns/LessoExtension.appex
           codesign -f -s - --entitlements ../App/Lesso.entitlements Payload/Lesso.app
           echo "--- embedded entitlements ---"
-          codesign -d --entitlements :- Payload/Lesso.app 2>/dev/null | tee app-ent.xml
-          codesign -d --entitlements :- Payload/Lesso.app/PlugIns/LessoExtension.appex 2>/dev/null | tee appex-ent.xml
+          codesign -d --entitlements :- --xml Payload/Lesso.app/Lesso 2>/dev/null | tee app-ent.xml
+          codesign -d --entitlements :- --xml Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension 2>/dev/null | tee appex-ent.xml
           grep -q "com.apple.security.application-groups" app-ent.xml || { echo "::error::app entitlements not embedded"; exit 1; }
           grep -q "com.apple.security.application-groups" appex-ent.xml || { echo "::error::widget entitlements not embedded"; exit 1; }
           zip -qry Lesso-unsigned.ipa Payload
