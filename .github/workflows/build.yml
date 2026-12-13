@@ -16,8 +16,8 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen and ldid
+        run: brew install xcodegen ldid
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -67,14 +67,14 @@ jobs:
           mkdir -p build/Payload
           cp -R "build/Lesso.xcarchive/Products/Applications/Lesso.app" build/Payload/
           cd build
-          # Ad-hoc подпись с entitlements: CODE_SIGNING_ALLOWED=NO их не вшивает,
-          # поэтому appex не видел общий контейнер и показывал пустое расписание.
-          codesign -f -s - --entitlements ../App/Lesso.entitlements --generate-entitlement-der Payload/Lesso.app/Lesso
-          codesign -f -s - --entitlements ../Widget/LessoExtension.entitlements --generate-entitlement-der Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension
+          # ldid вшивает entitlements в бинарник: CODE_SIGNING_ALLOWED=NO и codesign -s - их не сохраняют,
+          # из-за чего appex не видел общий контейнер и показывал пустое расписание.
+          ldid -S../App/Lesso.entitlements Payload/Lesso.app/Lesso
+          ldid -S../Widget/LessoExtension.entitlements Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension
           echo "--- app entitlements ---"
-          codesign -d --entitlements :- --xml Payload/Lesso.app/Lesso 2>/dev/null | tee app-ent.xml
+          ldid -e Payload/Lesso.app/Lesso | tee app-ent.xml
           echo "--- widget entitlements ---"
-          codesign -d --entitlements :- --xml Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension 2>/dev/null | tee widget-ent.xml
+          ldid -e Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension | tee widget-ent.xml
           grep -q "com.apple.security.application-groups" app-ent.xml || { echo "::error::app entitlements not embedded"; exit 1; }
           grep -q "com.apple.security.application-groups" widget-ent.xml || { echo "::error::widget entitlements not embedded"; exit 1; }
           zip -qry Lesso-unsigned.ipa Payload
