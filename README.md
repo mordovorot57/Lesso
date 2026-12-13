@@ -1,8 +1,6 @@
 # Lesso
 
-<p align="center">
-  <img src="Icons/LessoGreen.png" width="160" alt="Lesso">
-</p>
+<img src="Icons/LessoGreen.png" width="220" align="left" alt="Lesso">
 
 Нативное iOS-приложение школьного расписания с WidgetKit-виджетами. Полностью локальное и оффлайновое.
 
