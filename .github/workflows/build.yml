@@ -16,8 +16,8 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Install XcodeGen and ldid
-        run: brew install xcodegen ldid
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -67,16 +67,7 @@ jobs:
           mkdir -p build/Payload
           cp -R "build/Lesso.xcarchive/Products/Applications/Lesso.app" build/Payload/
           cd build
-          # ldid вшивает entitlements в бинарник: CODE_SIGNING_ALLOWED=NO и codesign -s - их не сохраняют,
-          # из-за чего appex не видел общий контейнер и показывал пустое расписание.
-          ldid -S../App/Lesso.entitlements Payload/Lesso.app/Lesso
-          ldid -S../Widget/LessoExtension.entitlements Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension
-          echo "--- app entitlements ---"
-          ldid -e Payload/Lesso.app/Lesso | tee app-ent.xml
-          echo "--- widget entitlements ---"
-          ldid -e Payload/Lesso.app/PlugIns/LessoExtension.appex/LessoExtension | tee widget-ent.xml
-          grep -q "com.apple.security.application-groups" app-ent.xml || { echo "::error::app entitlements not embedded"; exit 1; }
-          grep -q "com.apple.security.application-groups" widget-ent.xml || { echo "::error::widget entitlements not embedded"; exit 1; }
+          # Подпись и entitlements выдаёт пользователь через fakesign после установки.
           zip -qry Lesso-unsigned.ipa Payload
           unzip -l Lesso-unsigned.ipa | tee ipa-contents.txt
           grep -Eq "Payload/Lesso\.app/Lesso" ipa-contents.txt || { echo "::error::app missing in IPA"; exit 1; }
