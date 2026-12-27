@@ -180,3 +180,5 @@ Build artifact: `Lesso-unsigned`.
 - `uicache` / respring may be required to register the appex.
 - When `theme = system`, the widget uses a light palette because WidgetKit does not pass the system Color Scheme to the extension.
 - The import parser is basic: the first word of a line is interpreted as the time, the end time is set to 45 minutes later, and the day is set to today. Complex timetable tables are not supported.
+
+📲 **[How to install Lesso](install_guide.md)** — Feather, SideStore, AltStore, Sideloadly, and widget setup.
