@@ -88,6 +88,7 @@ Workflow `.github/workflows/build.yml` запускается при push в `ma
 - Палитра виджета при `theme = system` отображается в светлом варианте: WidgetKit не передаёт расширению системную Color Scheme.
 - Парсер импорта примитивный: первое слово строки — время, конец — через 45 минут, день — сегодняшний. Сложные таблицы не разбираются.
 
+📲 **[Как установить Lesso](install_guide.md)** — Feather, SideStore, AltStore, Sideloadly и настройка виджетов.
 ---
 
 # 🇬🇧 English
